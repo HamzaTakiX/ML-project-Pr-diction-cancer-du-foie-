@@ -172,8 +172,6 @@ Le modèle est évalué sur un ensemble de test (20% des données) pour mesurer 
 
 ## Auteurs
 
-- Développé par [Votre Nom]
+- Développé par Hamza Taki
 
-## Licence
 
-Ce projet est sous licence [Spécifier la licence]
