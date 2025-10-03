@@ -1,0 +1,365 @@
+{% extends 'cancer/base.html' %}
+{% load static %}
+{% block extra_head %}
+<!-- Chart.js pour les visualisations -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{% static 'cancer/css/prediction_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0 d-flex align-items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-clipboard2-pulse me-2" viewBox="0 0 16 16">
+                        <path d="M9.5 0a.5.5 0 0 1 .5.5.5.5 0 0 0 .5.5.5.5 0 0 1 .5.5V2a.5.5 0 0 1-.5.5h-5A.5.5 0 0 1 5 2v-.5a.5.5 0 0 1 .5-.5.5.5 0 0 0 .5-.5.5.5 0 0 1 .5-.5h3Z"/>
+                        <path d="M3 2.5a.5.5 0 0 1 .5-.5H4a.5.5 0 0 0 0-1h-.5A1.5 1.5 0 0 0 2 2.5v12A1.5 1.5 0 0 0 3.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 12.5 1H12a.5.5 0 0 0 0 1h.5a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-12Z"/>
+                        <path d="M9.979 5.356a.5.5 0 0 0-.968.04L7.92 10.49l-.94-3.135a.5.5 0 0 0-.926-.08L4.69 10H4.5a.5.5 0 0 0 0 1H5a.5.5 0 0 0 .447-.276l.936-1.873 1.138 3.793a.5.5 0 0 0 .968-.04L9.58 7.51l.94 3.135A.5.5 0 0 0 11 11h.5a.5.5 0 0 0 0-1h-.128L9.979 5.356Z"/>
+                    </svg>
+                    Formulaire de Prédiction
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <div class="d-flex align-items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2" viewBox="0 0 16 16">
+                            <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                        </svg>
+                        <div>
+                            {{ error }}
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endif %}
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="age" class="form-label">Âge du patient</label>
+                                <input type="number" class="form-control" id="age" name="age" required>
+                                <small class="text-muted">L'âge du patient en années</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="gender" class="form-label">Genre du patient</label>
+                                <select class="form-select" id="gender" name="gender" required>
+                                    <option value="">Sélectionnez...</option>
+                                    <option value="1">Homme</option>
+                                    <option value="0">Femme</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="total_bilirubin" class="form-label">Bilirubine Totale</label>
+                                <input type="number" step="0.1" class="form-control" id="total_bilirubin" name="total_bilirubin" required>
+                                <small class="text-muted">Taux total de bilirubine dans le sang</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="direct_bilirubin" class="form-label">Bilirubine Directe</label>
+                                <input type="number" step="0.1" class="form-control" id="direct_bilirubin" name="direct_bilirubin" required>
+                                <small class="text-muted">Taux de bilirubine directe</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="alkphos" class="form-label">Phosphatase Alcaline</label>
+                                <input type="number" class="form-control" id="alkphos" name="alkphos" min="0" max="1000" required>
+                                <small class="text-muted">Niveau de phosphatase alcaline (Alkaline Phosphotase)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="sgpt" class="form-label">Alamine Aminotransférase (SGPT)</label>
+                                <input type="number" class="form-control" id="sgpt" name="sgpt" min="0" max="1000" required>
+                                <small class="text-muted">Niveau d'ALAT/SGPT dans le sang (Alamine Aminotransferase)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="sgot" class="form-label">Aspartate Aminotransférase (SGOT)</label>
+                                <input type="number" class="form-control" id="sgot" name="sgot" min="0" max="1000" required>
+                                <small class="text-muted">Niveau d'ASAT/SGOT dans le sang (Aspartate Aminotransferase)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="total_proteins" class="form-label">Protéines Totales</label>
+                                <input type="number" step="0.1" class="form-control" id="total_proteins" name="total_proteins" min="0" max="20" required>
+                                <small class="text-muted">Taux total de protéines dans le sang (g/dL)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="albumin" class="form-label">Albumine</label>
+                                <input type="number" step="0.1" class="form-control" id="albumin" name="albumin" required>
+                                <small class="text-muted">Taux d'albumine dans le sang</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="ag_ratio" class="form-label">Ratio Albumine/Globuline</label>
+                                <input type="number" step="0.1" class="form-control" id="ag_ratio" name="ag_ratio" required>
+                                <small class="text-muted">Rapport entre l'albumine et la globuline</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="upload-section mt-5 mb-4 p-4 border rounded-3 bg-light">
+                        <h5 class="mb-3 d-flex align-items-center">
+                            <i class="bi bi-file-earmark-arrow-up me-2 text-primary"></i>
+                            Importer des données depuis un fichier JSON
+                        </h5>
+                        <div class="custom-file-upload">
+                            <div class="input-group">
+                                <input type="file" class="form-control" id="jsonFileUpload" accept=".json" aria-describedby="jsonFileHelp">
+                                <button class="btn btn-outline-primary" type="button" id="uploadJsonBtn">
+                                    <i class="bi bi-upload me-1"></i> Importer
+                                </button>
+                            </div>
+                            <div id="jsonFileHelp" class="form-text mt-2">
+                                <i class="bi bi-info-circle me-1"></i> Sélectionnez un fichier JSON contenant les paramètres du patient pour remplir automatiquement le formulaire.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5 py-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-activity me-2" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M6 2a.5.5 0 0 1 .47.33L10 12.036l1.53-4.208A.5.5 0 0 1 12 7.5h3.5a.5.5 0 0 1 0 1h-3.15l-1.88 5.17a.5.5 0 0 1-.94 0L6 3.964 4.47 8.171A.5.5 0 0 1 4 8.5H.5a.5.5 0 0 1 0-1h3.15l1.88-5.17A.5.5 0 0 1 6 2Z"/>
+                            </svg>
+                            Analyser les Données
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% if prediction is not None %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-10">
+        <div class="card {% if prediction == 1 %}danger-card{% else %}success-card{% endif %} text-white">
+            <div class="card-body p-4">
+                <div class="text-center">
+                    <div class="mb-3">
+                        {% if prediction == 1 %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-exclamation-triangle" viewBox="0 0 16 16">
+                            <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z"/>
+                            <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995z"/>
+                        </svg>
+                        {% else %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-check-circle" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                            <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/>
+                        </svg>
+                        {% endif %}
+                    </div>
+                    <h4 class="mb-3">
+                        {% if prediction == 1 %}
+                        Risque élevé de cancer du foie détecté
+                        {% else %}
+                        Aucun risque significatif détecté
+                        {% endif %}
+                    </h4>
+                    <div class="probability-badge bg-white text-{% if prediction == 1 %}danger{% else %}success{% endif %} fw-bold">
+                        Confiance: {{ probability_percentage }}%
+                    </div>
+                    <p class="mb-0">
+                        {% if prediction == 1 %}
+                        Il est recommandé de consulter un spécialiste pour des examens plus approfondis.
+                        {% else %}
+                        Les paramètres analysés sont dans les normes attendues.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Visualisations -->
+<div class="row justify-content-center mt-4">
+    <div class="col-md-10">
+        <div class="card shadow-sm">
+            <div class="card-header" style="background: linear-gradient(135deg, rgb(54, 162, 235), rgb(39, 128, 227)); color: white; border-radius: 10px 10px 0 0;">
+                <h4 class="mb-0 py-2 d-flex align-items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-graph-up-arrow me-2" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5Z"/>
+                    </svg>
+                    Analyse Détaillée
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Graphique à barres pour les probabilités -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card chart-card border-0">
+                            <div class="card-header chart-header py-3">
+                                <h5 class="mb-0 text-center d-flex align-items-center justify-content-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-bar-chart-fill me-2" viewBox="0 0 16 16">
+                                        <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
+                                    </svg>
+                                    Probabilité de Risque
+                                </h5>
+                            </div>
+                            <div class="card-body chart-body">
+                                <div class="chart-container">
+                                    <canvas id="probabilityChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Graphique radar pour les paramètres -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card chart-card border-0">
+                            <div class="card-header chart-header py-3">
+                                <h5 class="mb-0 text-center d-flex align-items-center justify-content-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-radar me-2" viewBox="0 0 16 16">
+                                        <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0ZM1.35 8.35c0 .355.29.645.645.645h1.216c.354 0 .644-.29.644-.645S3.565 7.705 3.21 7.705H1.995a.645.645 0 0 0-.645.645Zm1.55-4.296c.25.25.654.25.904 0l.86-.86a.639.639 0 0 0 0-.903.639.639 0 0 0-.904 0l-.86.86a.639.639 0 0 0 0 .903Zm.733 8.166a.639.639 0 0 0-.904 0 .639.639 0 0 0 0 .903l.86.86c.25.25.654.25.904 0a.639.639 0 0 0 0-.904l-.86-.86ZM8 2.42A5.58 5.58 0 1 1 2.42 8 5.586 5.586 0 0 1 8 2.42Zm0 9.54a3.96 3.96 0 1 0 0-7.92 3.96 3.96 0 0 0 0 7.92Zm0-6.93a2.97 2.97 0 1 1 0 5.94 2.97 2.97 0 0 1 0-5.94Zm4.265-1.055a.645.645 0 0 0 0 .91l.86.86c.251.25.655.25.905 0a.639.639 0 0 0 0-.91l-.86-.86a.639.639 0 0 0-.905 0Zm.905 8.076a.639.639 0 0 0-.905 0l-.86.86a.639.639 0 0 0 0 .904.639.639 0 0 0 .905 0l.86-.86a.639.639 0 0 0 0-.904Zm1.216-3.44h-1.216a.645.645 0 0 0-.645.645c0 .355.29.645.645.645h1.216c.354 0 .644-.29.644-.645s-.29-.645-.644-.645Z"/>
+                                    </svg>
+                                    Profil des Paramètres
+                                </h5>
+                            </div>
+                            <div class="card-body chart-body">
+                                <div class="chart-container">
+                                    <canvas id="radarChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tableau des valeurs -->
+                <div class="table-responsive feature-table">
+                    <div class="card-header py-3 mb-3" style="background: linear-gradient(to right, rgba(54, 162, 235, 0.8), rgba(54, 162, 235, 0.6)); color: white; border-radius: 8px;">
+                        <h5 class="mb-0 text-center d-flex align-items-center justify-content-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-table me-2" viewBox="0 0 16 16">
+                                <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3a1 1 0 0 0 1-1v-2zm-5 3v-3H6v3h4zm-5 0v-3H1v2a1 1 0 0 0 1 1h3zm-4-4h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"/>
+                            </svg>
+                            Valeurs des Paramètres
+                        </h5>
+                    </div>
+                    <table class="table table-bordered shadow-sm">
+                        <thead style="background-color: rgb(54, 162, 235); color: white;">
+                            <tr>
+                                {% for name in feature_names %}
+                                <th class="text-center py-3">{{ name }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background-color: rgba(54, 162, 235, 0.1);">
+                                {% for value in display_values %}
+                                <td class="text-center fw-bold py-3" style="color: rgb(54, 162, 235); font-size: 1.1rem;">
+                                    {% if forloop.counter0 == 1 %}
+                                        <!-- Afficher le genre avec un badge -->
+                                        {% if value == 'M' %}
+                                            <span class="badge rounded-pill" style="background-color: rgb(54, 162, 235); padding: 8px 15px;">M</span>
+                                        {% else %}
+                                            <span class="badge rounded-pill" style="background-color: rgb(54, 162, 235); padding: 8px 15px;">F</span>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ value }}
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bouton pour essayer une autre prédiction -->
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-10 text-center">
+        <a href="{% url 'cancer:home' %}" class="btn btn-lg" style="background: linear-gradient(135deg, rgb(54, 162, 235), rgb(39, 128, 227)); color: white; border-radius: 50px; padding: 12px 30px; font-weight: bold; box-shadow: 0 4px 10px rgba(54, 162, 235, 0.3); transition: all 0.3s ease;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-repeat me-2" viewBox="0 0 16 16">
+                <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+                <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+            </svg>
+            Essayer une autre prédiction
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<script src="{% static 'cancer/js/prediction_form.js' %}"></script>
+
+{% if prediction is not None %}
+<!-- Debug info to see what data is being passed from Django -->
+<div style="display: none;" id="debug-data" data-has-prediction="true"></div>
+
+<script>
+    // Pass chart data from Django to JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, prediction is available');
+        console.log('Raw bar_data string:', '{{ bar_data|escapejs }}');
+        console.log('Raw radar_data string:', '{{ radar_data|escapejs }}');
+        
+        // Using a try-catch block to handle any potential JSON parsing errors
+        try {
+            // First check if the data is actually available and not empty
+            var barDataStr = '{{ bar_data|escapejs }}';
+            var radarDataStr = '{{ radar_data|escapejs }}';
+            
+            if (!barDataStr || barDataStr.length === 0 || !radarDataStr || radarDataStr.length === 0) {
+                console.error('Chart data strings are empty');
+                return;
+            }
+            
+            window.chartData = {
+                barData: JSON.parse(barDataStr),
+                radarData: JSON.parse(radarDataStr)
+            };
+            
+            console.log('Chart data successfully parsed:', window.chartData);
+            
+            // Verify the chart elements exist
+            console.log('Chart elements exist:', {
+                'probabilityChart': !!document.getElementById('probabilityChart'),
+                'radarChart': !!document.getElementById('radarChart')
+            });
+            
+            // Initialize charts with the data
+            if (typeof initChartsWithData === 'function') {
+                console.log('Calling initChartsWithData function');
+                initChartsWithData(window.chartData);
+            } else {
+                console.error('initChartsWithData function not found');
+            }
+        } catch (error) {
+            console.error('Error parsing chart data:', error);
+        }
+    });
+</script>
+{% else %}
+<!-- No prediction available -->
+<div style="display: none;" id="debug-data" data-has-prediction="false"></div>
+{% endif %}
+
+{% endblock %}

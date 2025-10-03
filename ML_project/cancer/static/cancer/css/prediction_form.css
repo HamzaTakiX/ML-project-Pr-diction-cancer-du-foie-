@@ -1,0 +1,87 @@
+.chart-container {
+    position: relative;
+    margin: auto;
+    height: 400px;
+    width: 100%;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+/* Add hover effect to charts */
+.chart-card:hover .chart-container {
+    transform: scale(1.02);
+}
+
+/* Improved chart card styling */
+.chart-card {
+    transition: all 0.3s ease;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1) !important;
+}
+
+.chart-card:hover {
+    box-shadow: 0 10px 25px rgba(54, 162, 235, 0.3) !important;
+}
+
+/* Chart header styling */
+.chart-header {
+    background: linear-gradient(135deg, rgb(54, 162, 235), rgb(39, 128, 227)) !important;
+    color: white;
+    padding: 15px !important;
+    border-radius: 12px 12px 0 0 !important;
+    border: none !important;
+}
+
+/* Chart body styling */
+.chart-body {
+    padding: 20px !important;
+    background-color: #ffffff;
+    border-radius: 0 0 12px 12px !important;
+}
+.probability-badge {
+    font-size: 1.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    margin-bottom: 1rem;
+}
+.danger-card {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+.success-card {
+    background-color: #198754;
+    border-color: #198754;
+}
+.feature-table {
+    margin-top: 1.5rem;
+}
+.feature-table th, .feature-table td {
+    padding: 0.75rem;
+    text-align: center;
+}
+
+/* Styles pour la section d'upload de fichier JSON */
+.upload-section {
+    background-color: rgba(37, 99, 235, 0.05);
+    border: 1px dashed rgba(37, 99, 235, 0.3);
+    transition: all 0.3s ease;
+}
+
+.upload-section:hover {
+    background-color: rgba(37, 99, 235, 0.1);
+    border-color: rgba(37, 99, 235, 0.5);
+}
+
+/* Animation pour les champs remplis par le JSON */
+@keyframes highlightField {
+    0% { background-color: rgba(37, 99, 235, 0.05); }
+    50% { background-color: rgba(37, 99, 235, 0.2); }
+    100% { background-color: transparent; }
+}
+
+.populated-field {
+    animation: highlightField 2s ease;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+}
